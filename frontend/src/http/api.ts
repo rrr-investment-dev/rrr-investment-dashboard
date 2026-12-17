@@ -537,7 +537,7 @@ export type DashboardOverviewResponse = {
     action: string;
     detail: string;
     time: string;
-    module: "admin" | "website" | "accounts" | "task" | "leave";
+    module: "admin" | "website" | "accounts" | "task" | "leave" | "tradeApproval";
     color: string;
     bg: string;
   }[];
@@ -660,6 +660,222 @@ export const updateApplicationStatus = async (id: string, status: string): Promi
 
 export const deleteApplication = async (id: string): Promise<any> => {
   const res = await api.delete(`/admin/website/careers/applications/${id}`);
+  return res.data;
+};
+
+// --- Trade Approval Module Types & APIs ---
+
+export type TradeApprovalUserRef = {
+  _id: string;
+  name: string;
+  email: string;
+  usr_id?: string;
+  designation?: string;
+};
+
+export type RestrictedScriptApi = {
+  _id: string;
+  scriptName: string;
+  normalizedScriptName: string;
+  isActive: boolean;
+  createdBy: TradeApprovalUserRef | null;
+  updatedBy: TradeApprovalUserRef | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TradeApprovalRequestApi = {
+  _id: string;
+  requestId: string;
+  employee: TradeApprovalUserRef | null;
+  scriptName: string;
+  normalizedScriptName: string;
+  remarks?: string;
+  status: "approved" | "rejected";
+  decisionReason?: string;
+  matchedRestrictedStock?: {
+    _id: string;
+    scriptName: string;
+    isActive: boolean;
+  } | null;
+  matchedStockSnapshot?: {
+    scriptName: string | null;
+  };
+  decidedAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TradeApprovalSummaryApi = {
+  stats: {
+    totalRestrictedScripts: number;
+    activeRestrictedScripts: number;
+    totalRequests: number;
+    approvedRequests: number;
+    rejectedRequests: number;
+  };
+  recentRequests: TradeApprovalRequestApi[];
+  recentActivity: {
+    _id: string;
+    action: string;
+    detail: string;
+    createdAt: string;
+    user?: {
+      _id: string;
+      name: string;
+      email: string;
+    } | null;
+  }[];
+};
+
+export const fetchRestrictedScripts = async (params?: {
+  search?: string;
+  isActive?: string;
+}): Promise<RestrictedScriptApi[]> => {
+  const res = await api.get("/trade-approval/restricted-scripts", { params });
+  return res.data.data;
+};
+
+export const fetchRestrictedScriptById = async (
+  id: string
+): Promise<RestrictedScriptApi> => {
+  const res = await api.get(`/trade-approval/restricted-scripts/${id}`);
+  return res.data.data;
+};
+
+export const createRestrictedScript = async (data: {
+  scriptName: string;
+  isActive?: boolean;
+}) => {
+  const res = await api.post("/trade-approval/restricted-scripts", data);
+  return res.data;
+};
+
+export const updateRestrictedScript = async (
+  id: string,
+  data: { scriptName?: string; isActive?: boolean }
+) => {
+  const res = await api.patch(`/trade-approval/restricted-scripts/${id}`, data);
+  return res.data;
+};
+
+export const toggleRestrictedScriptStatus = async (
+  id: string,
+  isActive: boolean
+) => {
+  const res = await api.patch(
+    `/trade-approval/restricted-scripts/${id}/status`,
+    { isActive }
+  );
+  return res.data;
+};
+
+export const deleteRestrictedScript = async (id: string) => {
+  const res = await api.delete(`/trade-approval/restricted-scripts/${id}`);
+  return res.data;
+};
+
+export const submitTradeApprovalRequest = async (data: {
+  scriptName: string;
+  remarks?: string;
+}): Promise<{
+  status: string;
+  message: string;
+  data: TradeApprovalRequestApi;
+}> => {
+  const res = await api.post("/trade-approval/requests", data);
+  return res.data;
+};
+
+export const fetchMyTradeApprovalRequests = async (params?: {
+  status?: string;
+  search?: string;
+}): Promise<TradeApprovalRequestApi[]> => {
+  const res = await api.get("/trade-approval/requests/my", { params });
+  return res.data.data;
+};
+
+export const fetchAllTradeApprovalRequests = async (params?: {
+  status?: string;
+  search?: string;
+}): Promise<TradeApprovalRequestApi[]> => {
+  const res = await api.get("/trade-approval/requests", { params });
+  return res.data.data;
+};
+
+export const fetchTradeApprovalRequestById = async (
+  id: string
+): Promise<TradeApprovalRequestApi> => {
+  const res = await api.get(`/trade-approval/requests/${id}`);
+  return res.data.data;
+};
+
+export const fetchTradeApprovalSummary = async (): Promise<TradeApprovalSummaryApi> => {
+  const res = await api.get("/trade-approval/requests/summary");
+  return res.data.data;
+};
+
+export type TradeApprovalSettingsApi = {
+  key: string;
+  notificationEmails: string[];
+  fallbackToSuperAdmins: boolean;
+  updatedBy?: TradeApprovalUserRef | null;
+  updatedAt?: string | null;
+};
+
+export const fetchTradeApprovalSettings = async (): Promise<TradeApprovalSettingsApi> => {
+  const res = await api.get("/trade-approval/settings");
+  return res.data.data;
+};
+
+export const updateTradeApprovalSettings = async (data: {
+  notificationEmails: string[] | string;
+  fallbackToSuperAdmins: boolean;
+}): Promise<{ status: string; message: string; data: TradeApprovalSettingsApi }> => {
+  const res = await api.put("/trade-approval/settings", data);
+  return res.data;
+};
+
+export type ListedScriptSuggestionApi = {
+  symbol: string;
+  companyName: string;
+  exchange: string;
+  isin?: string;
+  series?: string;
+};
+
+export type ListedScriptsStatusApi = {
+  totalScripts: number;
+  lastSyncedAt: string | null;
+};
+
+export const suggestListedScripts = async (
+  q: string,
+  limit = 15
+): Promise<ListedScriptSuggestionApi[]> => {
+  const res = await api.get("/trade-approval/listed-scripts/suggest", {
+    params: { q, limit },
+    headers: { "x-loading-bar": "off" },
+  });
+  return res.data.data;
+};
+
+export const fetchListedScriptsStatus = async (): Promise<ListedScriptsStatusApi> => {
+  const res = await api.get("/trade-approval/listed-scripts/status");
+  return res.data.data;
+};
+
+export const syncListedScripts = async (): Promise<{
+  status: string;
+  message: string;
+  data: {
+    totalSynced: number;
+    upsertedCount: number;
+    modifiedCount: number;
+    lastSyncedAt: string;
+  };
+}> => {
+  const res = await api.post("/trade-approval/listed-scripts/sync");
   return res.data;
 };
 

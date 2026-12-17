@@ -14,7 +14,7 @@ const activityLogSchema = new mongoose.Schema(
     },
     module: { 
       type: String, 
-      enum: ["admin", "website", "accounts", "task", "leave"], 
+      enum: ["admin", "website", "accounts", "task", "leave", "tradeApproval"], 
       required: true 
     },
     user: { 

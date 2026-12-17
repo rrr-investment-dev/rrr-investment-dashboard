@@ -2,6 +2,7 @@ import express from "express";
 import adminRoutes from "../modules/admin/admin.routes.js";
 import websiteRoutes from "../modules/website/routes/website.routes.js";
 import websiteAdminRoutes from "../modules/website/routes/website.admin.routes.js";
+import tradeApprovalRoutes from "../modules/tradeApproval/tradeApproval.routes.js";
 
 const router = express.Router();
 
@@ -21,7 +22,10 @@ router.use("/website", websiteRoutes);
 // Private/Admin routes (e.g., /api/admin/website/posts)
 router.use("/admin/website", websiteAdminRoutes);
 
-// 3. Accounts Module (Future)
+// 3. Trade Approval Module
+router.use("/trade-approval", tradeApprovalRoutes);
+
+// 4. Accounts Module (Future)
 // router.use("/accounts", accountsRoutes);
 
 export default router;

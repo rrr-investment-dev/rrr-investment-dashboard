@@ -13,3 +13,7 @@ import "../modules/website/contact/models/formConfig.model.js";
 import "../modules/website/contact/models/inquiry.model.js";
 import "../modules/website/careers/careers.model.js";
 import "../modules/website/careers/jobApplication.model.js";
+import "../modules/tradeApproval/restrictedScript/restrictedScript.model.js";
+import "../modules/tradeApproval/approvalRequest/tradeApprovalRequest.model.js";
+import "../modules/tradeApproval/settings/tradeApprovalSettings.model.js";
+import "../modules/tradeApproval/listedScript/listedScript.model.js";

@@ -6,7 +6,7 @@ import logger from "./logger.js";
  * @param {Object} params
  * @param {string} params.action - Brief description of action (e.g. "User created")
  * @param {string} params.detail - Detailed description (e.g. "johndoe@example.com was registered")
- * @param {string} params.module - Module domain (admin, website, accounts, task, leave)
+ * @param {string} params.module - Module domain (admin, website, accounts, task, leave, tradeApproval)
  * @param {string} [params.userId] - ID of the admin user performing the action
  * @param {string} [params.ipAddress] - Request IP address
  */

@@ -5,5 +5,11 @@
       "source": "/(.*)",
       "destination": "/api"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/trade-approval/listed-scripts/cron-sync",
+      "schedule": "0 3 * * 1-5"
+    }
   ]
 }

@@ -12,35 +12,37 @@ import UserPermissionOverride from "../permissions/models/userPermissionOverride
  */
 export const getDashboardOverview = async (req, res, next) => {
   try {
-    // 1. Run parallel DB queries for maximum performance
-    const [totalUsers, totalRoles, totalPosts, pendingInquiries, totalTeam, totalConfigs] = await Promise.all([
-      User.countDocuments(),
-      RoleType.countDocuments(),
-      Post.countDocuments(),
-      Inquiry.countDocuments({ status: "unread" }),
-      Team.countDocuments(),
-      FormConfig.countDocuments(),
-    ]);
+    const permissions = req.user?.permissions || [];
+    const hasAdmin = permissions.includes("admin.access");
+    const hasWebsite = permissions.includes("website.access");
+    const hasTradeAll = permissions.includes("tradeApproval.requests.readAll");
 
-    // 2. Fetch the top 10 most recent activity logs, populating actor details if available
-    let recentLogs = await ActivityLog.find()
+    // 1. Run permission-scoped DB queries
+    const [totalUsers, totalRoles, totalPosts, pendingInquiries, totalTeam, totalConfigs] =
+      await Promise.all([
+        hasAdmin ? User.countDocuments() : Promise.resolve(0),
+        hasAdmin ? RoleType.countDocuments() : Promise.resolve(0),
+        hasWebsite ? Post.countDocuments() : Promise.resolve(0),
+        hasWebsite ? Inquiry.countDocuments({ status: "unread" }) : Promise.resolve(0),
+        hasWebsite ? Team.countDocuments() : Promise.resolve(0),
+        hasWebsite ? FormConfig.countDocuments() : Promise.resolve(0),
+      ]);
+
+    // 2. Fetch activity logs scoped to user's permissions
+    const allowedModules = [];
+    if (hasAdmin) allowedModules.push("admin");
+    if (hasWebsite) allowedModules.push("website");
+    if (hasTradeAll) allowedModules.push("tradeApproval");
+
+    const logFilter =
+      allowedModules.length > 0
+        ? { module: { $in: allowedModules } }
+        : { user: req.user._id };
+
+    const recentLogs = await ActivityLog.find(logFilter)
       .sort({ createdAt: -1 })
       .limit(10)
       .populate("user", "name email");
-
-    if (recentLogs.length === 0) {
-      await ActivityLog.create([
-        { action: "New user registered", detail: "meet@gmail.com added to system", module: "admin" },
-        { action: "Role type created", detail: "Security role \"Super Admin\" added", module: "admin" },
-        { action: "Post published", detail: "\"Q1 Market Update\" is now live", module: "website" },
-        { action: "Form config changed", detail: "Contact Form fields reordered", module: "website" },
-        { action: "Post published", detail: "\"RRR Investment Principles\" published", module: "website" },
-      ]);
-      recentLogs = await ActivityLog.find()
-        .sort({ createdAt: -1 })
-        .limit(10)
-        .populate("user", "name email");
-    }
 
     // 3. Map logs to include responsive styling classes for the frontend
     const recentActivity = recentLogs.map((log) => {
@@ -65,6 +67,10 @@ export const getDashboardOverview = async (req, res, next) => {
         leave: {
           color: "text-emerald-600 dark:text-emerald-400",
           bg: "bg-emerald-50 dark:bg-emerald-950/20",
+        },
+        tradeApproval: {
+          color: "text-sky-600 dark:text-sky-400",
+          bg: "bg-sky-50 dark:bg-sky-950/20",
         },
       };
 

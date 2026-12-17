@@ -34,6 +34,26 @@ import JobOpeningFormPage from "@/pages/adminDashboard/website/careers/JobOpenin
 import JobOpeningDetailPage from "@/pages/adminDashboard/website/careers/JobOpeningDetailPage";
 import ApplicationsListPage from "@/pages/adminDashboard/website/careers/ApplicationsListPage";
 import ApplicationDetailPage from "@/pages/adminDashboard/website/careers/ApplicationDetailPage";
+import TradeApprovalOverview from "@/pages/adminDashboard/tradeApproval/TradeApprovalOverview";
+import RestrictedScriptMaster from "@/pages/adminDashboard/tradeApproval/restricted-scripts/RestrictedScriptMaster";
+import TradeApprovalRequestMaster from "@/pages/adminDashboard/tradeApproval/requests/TradeApprovalRequestMaster";
+import ViewTradeApprovalDetails from "@/pages/adminDashboard/tradeApproval/requests/ViewTradeApprovalDetails";
+import { useAuth } from "@/auth/AuthContext";
+import { can } from "@/auth/can";
+
+function TradeApprovalIndexRedirect() {
+  const { user } = useAuth();
+  if (can(user, "tradeApproval.overview.read")) {
+    return <Navigate to="overview" replace />;
+  }
+  if (can(user, "tradeApproval.requests.read")) {
+    return <Navigate to="requests" replace />;
+  }
+  if (can(user, "tradeApproval.restrictedScripts.read")) {
+    return <Navigate to="restricted-scripts" replace />;
+  }
+  return <Navigate to="/dashboard" replace />;
+}
 // import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export const AppRouter = createBrowserRouter([
@@ -347,6 +367,70 @@ export const AppRouter = createBrowserRouter([
                   },
                 ],
                 handle: { breadcrumb: "Inquiries", permissionKey: "website.contact.inquiry" },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        path: "trade-approval",
+        handle: { breadcrumb: "Trade Approval", permissionKey: "tradeApproval.access" },
+        children: [
+          {
+            index: true,
+            element: (
+              <PermissionProtectedRoute permission="tradeApproval.access">
+                <TradeApprovalIndexRedirect />
+              </PermissionProtectedRoute>
+            ),
+          },
+          {
+            path: "overview",
+            element: (
+              <PermissionProtectedRoute permission="tradeApproval.overview.read">
+                <TradeApprovalOverview />
+              </PermissionProtectedRoute>
+            ),
+            handle: { breadcrumb: "Overview", permissionKey: "tradeApproval.overview.read" },
+          },
+          {
+            path: "restricted-scripts",
+            element: (
+              <PermissionProtectedRoute permission="tradeApproval.restrictedScripts.read">
+                <RestrictedScriptMaster />
+              </PermissionProtectedRoute>
+            ),
+            handle: {
+              breadcrumb: "Restricted Scripts",
+              permissionKey: "tradeApproval.restrictedScripts",
+            },
+          },
+          {
+            path: "requests",
+            handle: {
+              breadcrumb: "Requests",
+              permissionKey: "tradeApproval.requests",
+            },
+            children: [
+              {
+                index: true,
+                element: (
+                  <PermissionProtectedRoute permission="tradeApproval.requests.read">
+                    <TradeApprovalRequestMaster />
+                  </PermissionProtectedRoute>
+                ),
+              },
+              {
+                path: ":requestId",
+                element: (
+                  <PermissionProtectedRoute permission="tradeApproval.requests.read">
+                    <ViewTradeApprovalDetails />
+                  </PermissionProtectedRoute>
+                ),
+                handle: {
+                  breadcrumb: "Request Details",
+                  permissionKey: "tradeApproval.requests",
+                },
               },
             ],
           },
