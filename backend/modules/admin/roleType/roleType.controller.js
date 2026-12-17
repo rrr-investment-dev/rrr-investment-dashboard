@@ -24,22 +24,28 @@ export const createRoleType = catchAsync(async (req, res, next) => {
     return next(new AppErrorClass("Role type already exists", 400));
   }
 
-  // Find the highest existing role_id number
+  // Find the highest existing numeric role_id (handles ROLE_001, ROLE01, and ignores corrupted values)
   const existingRolesWithRoleId = await RoleType.find({
     role_id: { $exists: true, $ne: null },
   })
-    .sort({ role_id: -1 })
-    .limit(1);
+    .select("role_id")
+    .lean();
 
-  let nextNumber = 1; // Default start
-  if (existingRolesWithRoleId.length > 0) {
-    const lastRoleId = existingRolesWithRoleId[0].role_id;
-    const lastNumber = parseInt(lastRoleId.replace("ROLE", ""));
-    nextNumber = lastNumber + 1;
+  let maxNumber = 0;
+  for (const r of existingRolesWithRoleId) {
+    const match = String(r.role_id || "").match(/(\d+)$/);
+    if (match) {
+      const parsed = parseInt(match[1], 10);
+      if (!Number.isNaN(parsed) && parsed > maxNumber) {
+        maxNumber = parsed;
+      }
+    }
   }
 
-  // Generate role ID
-  const role_id = `ROLE${String(nextNumber).padStart(2, "0")}`;
+  const nextNumber = maxNumber + 1;
+
+  // Generate role ID in ROLE_001 format
+  const role_id = `ROLE_${String(nextNumber).padStart(3, "0")}`;
 
   // Validate permission keys if provided
   let permissionIds = [];
