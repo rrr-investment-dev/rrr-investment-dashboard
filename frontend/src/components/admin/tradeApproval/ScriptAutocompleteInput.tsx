@@ -118,7 +118,7 @@ export default function ScriptAutocompleteInput({
           {isFetching && suggestions.length === 0 ? (
             <div className="flex items-center gap-2 px-3 py-2.5 text-xs text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Searching NSE listed scripts...
+              Searching NSE &amp; BSE scripts...
             </div>
           ) : (
             <ul className="py-1">

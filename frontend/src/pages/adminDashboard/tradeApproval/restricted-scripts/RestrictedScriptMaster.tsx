@@ -155,8 +155,8 @@ export default function RestrictedScriptMaster() {
               disabled={syncMutation.isPending}
               title={
                 listedStatus?.lastSyncedAt
-                  ? `${listedStatus.totalScripts} NSE scripts • Last synced: ${new Date(listedStatus.lastSyncedAt).toLocaleString("en-IN")}`
-                  : "Sync latest NSE equity list for autocomplete"
+                  ? `${listedStatus.nseCount} NSE + ${listedStatus.bseCount} BSE scripts • Last synced: ${new Date(listedStatus.lastSyncedAt).toLocaleString("en-IN")}`
+                  : "Sync latest NSE & BSE script list for autocomplete"
               }
               className="rounded-xl font-bold text-xs cursor-pointer gap-2 whitespace-nowrap h-9 px-4"
             >

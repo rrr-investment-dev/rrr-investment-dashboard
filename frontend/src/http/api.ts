@@ -840,12 +840,13 @@ export type ListedScriptSuggestionApi = {
   symbol: string;
   companyName: string;
   exchange: string;
-  isin?: string;
-  series?: string;
+  bseScripCode?: string;
 };
 
 export type ListedScriptsStatusApi = {
   totalScripts: number;
+  nseCount: number;
+  bseCount: number;
   lastSyncedAt: string | null;
 };
 
@@ -870,6 +871,8 @@ export const syncListedScripts = async (): Promise<{
   message: string;
   data: {
     totalSynced: number;
+    nseCount: number;
+    bseCount: number;
     upsertedCount: number;
     modifiedCount: number;
     lastSyncedAt: string;

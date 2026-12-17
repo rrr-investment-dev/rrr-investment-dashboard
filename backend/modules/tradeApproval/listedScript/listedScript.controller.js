@@ -31,7 +31,7 @@ export const syncListedScripts = catchAsync(async (req, res) => {
 
   await logActivity({
     action: "Listed scripts synced",
-    detail: `Synced ${result.totalSynced} NSE equity scripts (upserted: ${result.upsertedCount}, updated: ${result.modifiedCount})`,
+    detail: `Synced ${result.totalSynced} scripts (NSE: ${result.nseCount}, BSE: ${result.bseCount})`,
     module: "tradeApproval",
     userId: req.user?._id || null,
     ipAddress: req.ip,
@@ -39,7 +39,7 @@ export const syncListedScripts = catchAsync(async (req, res) => {
 
   res.status(200).json({
     status: "success",
-    message: `Synced ${result.totalSynced} NSE equity scripts successfully`,
+    message: `Synced ${result.nseCount} NSE and ${result.bseCount} BSE scripts successfully`,
     data: result,
   });
 });
@@ -57,7 +57,7 @@ export const cronSyncListedScripts = catchAsync(async (req, res, next) => {
 
   res.status(200).json({
     status: "success",
-    message: "Scheduled NSE equity script sync completed",
+    message: "Scheduled NSE & BSE equity script sync completed",
     data: result,
   });
 });

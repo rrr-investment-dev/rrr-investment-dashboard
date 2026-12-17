@@ -29,6 +29,12 @@ const listedScriptSchema = new mongoose.Schema(
       uppercase: true,
       trim: true,
     },
+    exchangeToken: {
+      type: String,
+      default: "",
+      trim: true,
+      index: true,
+    },
     series: {
       type: String,
       default: "",
